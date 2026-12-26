@@ -43,6 +43,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private external fun nativeNormalizeBrushSize(value: Float): Float
+    private external fun nativeSmoothCoordinate(previous: Float, current: Float, alpha: Float): Float
+    private var lastSmoothX = Float.NaN
+    private var lastSmoothY = Float.NaN
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var analyzerExecutor = Executors.newSingleThreadExecutor()
@@ -71,7 +74,7 @@ class MainActivity : ComponentActivity() {
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("ZYVORA ZAIR", color = Color.White, fontSize = 20.sp)
+                        Text("ZAIR", color = Color.White, fontSize = 20.sp)
                         Text("AIR GESTURE DRAWING", color = Color(0xFF58D9FF), fontSize = 10.sp, letterSpacing = 2.sp)
                     }
                     Text("● LIVE", color = if (cameraReady) Color(0xFF7CFF9B) else Color.Gray, fontSize = 12.sp)
@@ -172,18 +175,20 @@ class MainActivity : ComponentActivity() {
         val pinch = hypot((p(4).x()-p(8).x()).toDouble(), (p(4).y()-p(8).y()).toDouble()) < 0.055
         val x = (1f - p(8).x()) * width
         val y = p(8).y() * height
+        val filteredX = if (lastSmoothX.isNaN()) x else nativeSmoothCoordinate(lastSmoothX, x, 0.42f)
+        val filteredY = if (lastSmoothY.isNaN()) y else nativeSmoothCoordinate(lastSmoothY, y, 0.42f)
         when {
             pinch -> { surface?.endStroke(); status = "👌 حالت انتخاب" }
             thumbUp && !indexUp && !middleUp && !ringUp -> { surface?.undo(); status = "👍 بازگشت انجام شد" }
             indexUp && middleUp -> { surface?.eraseAt(x,y); status = "✌ پاک‌کن" }
-            indexUp -> { surface?.drawAt(x,y); status = "☝ در حال نقاشی" }
-            else -> surface?.endStroke()
+            indexUp -> { lastSmoothX = filteredX; lastSmoothY = filteredY; surface?.drawAt(filteredX,filteredY); status = "☝ در حال نقاشی" }
+            else -> { surface?.endStroke(); lastSmoothX = Float.NaN; lastSmoothY = Float.NaN }
         }
     }
 
     private fun saveDrawing() {
         val bmp = surface?.exportBitmap() ?: return
-        val values = ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "ZYVORA-ZAIR-${System.currentTimeMillis()}.png"); put(MediaStore.Images.Media.MIME_TYPE, "image/png"); put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ZYVORA ZAIR") }
+        val values = ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "ZAIR-${System.currentTimeMillis()}.png"); put(MediaStore.Images.Media.MIME_TYPE, "image/png"); put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/ZAIR") }
         val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
         if (uri != null) contentResolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bmp.recycle()
