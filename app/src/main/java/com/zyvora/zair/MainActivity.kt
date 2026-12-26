@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.weight(1f).fillMaxWidth().background(Color(0xFF101A2D), RoundedCornerShape(22.dp))) {
                     AndroidView(factory = { ctx ->
                         PreviewView(ctx).also { preview ->
+                            previewRef = preview
                             preview.scaleType = PreviewView.ScaleType.FILL_CENTER
                             preview.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                             preview.tag = "zair_preview"
@@ -194,7 +195,7 @@ private class DrawSurface(context: android.content.Context) : View(context) {
     var strokeWidth: Float = 9f
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     fun drawAt(x: Float, y: Float) { if (current == null || current?.erase == true) { current = Stroke(mutableListOf(), paintColor, strokeWidth, false); strokes.add(current!!) }; current!!.points.add(PointF(x,y)); postInvalidate() }
-    fun eraseAt(x: Float, y: Float) { if (current == null || !current!!.erase) { current = Stroke(mutableListOf(), Color.TRANSPARENT, 34f, true); strokes.add(current!!) }; current!!.points.add(PointF(x,y)); postInvalidate() }
+    fun eraseAt(x: Float, y: Float) { if (current == null || !current!!.erase) { current = Stroke(mutableListOf(), android.graphics.Color.TRANSPARENT, 34f, true); strokes.add(current!!) }; current!!.points.add(PointF(x,y)); postInvalidate() }
     fun endStroke() { current = null }
     fun undo() { if (strokes.isNotEmpty()) strokes.removeAt(strokes.lastIndex); current = null; invalidate() }
     fun clear() { strokes.clear(); current = null; invalidate() }
