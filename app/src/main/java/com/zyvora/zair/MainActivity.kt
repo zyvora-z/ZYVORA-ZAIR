@@ -203,7 +203,7 @@ private class DrawSurface(context: android.content.Context) : View(context) {
     private fun drawAll(canvas: Canvas, w: Float, h: Float, normalized: Boolean) {
         strokes.forEach { s ->
             if (s.points.isEmpty()) return@forEach
-            paint.color = if (s.erase) Color.TRANSPARENT else s.color
+            paint.color = if (s.erase) android.graphics.Color.TRANSPARENT else s.color
             paint.strokeWidth = s.width
             paint.xfermode = if (s.erase) PorterDuffXfermode(PorterDuff.Mode.CLEAR) else null
             val path = Path()
