@@ -1,19 +1,36 @@
 # ZAIR
 
-A clean Python/Kivy drawing application for Android.
+**ZAIR** is an Android air-drawing application built with a native multi-language stack.
 
-## Current features
-- Touch drawing
-- Neon color palette
-- Adjustable brush size
-- Local eraser mode
-- Undo and redo
-- Clear canvas with confirmation
-- Save drawing as PNG in app storage
-- Programmatically generated ZAIR logo and launcher icon
+## Technology
 
-## Build APK
-Open **Actions → ZAIR Android Build → Run workflow**. The workflow builds a debug APK and uploads it as the `ZAIR-debug-apk` artifact.
+- **Kotlin + Jetpack Compose:** Android application, camera lifecycle, interface and drawing surface.
+- **Rust:** native performance core connected to Kotlin through JNI.
+- **Python:** development-time tooling, including procedural generation of ZAIR artwork. Python is not bundled into the Android runtime, keeping the APK lean.
 
-## Important
-This first Python/Kivy build is a touch-drawing app. Webcam/MediaPipe air-gesture tracking from the earlier browser prototype is not yet ported to the Android Python app.
+## Features in the Android app
+
+- Live front-camera preview
+- MediaPipe Hand Landmarker for hand tracking
+- Air-drawing with the index finger
+- Two-finger eraser gesture
+- Pinch gesture to pause/end the current stroke
+- Thumb-up gesture for undo
+- Color palette, brush-size control, clear and PNG export
+
+## Build
+
+GitHub Actions builds the Rust library for Android ARM64, downloads the MediaPipe hand-landmarker model, then builds the Kotlin Android debug APK.
+
+1. Open **Actions → ZAIR Android Build**.
+2. Select **Run workflow**.
+3. Download the `ZAIR-debug-apk` artifact after the run succeeds.
+
+The build targets Android 7.0 (API 24) and newer, ARM64.
+
+## Project layout
+
+- `app/` — Kotlin Android application
+- `rust/` — Rust native library and JNI bridge
+- `tools/` — Python development utilities
+- `.github/workflows/android.yml` — CI build pipeline
