@@ -212,5 +212,5 @@ private class DrawSurface(context: android.content.Context) : View(context) {
         }
         paint.xfermode = null
     }
-    fun exportBitmap(): Bitmap { val b=Bitmap.createBitmap(width.coerceAtLeast(1),height.coerceAtLeast(1),Bitmap.Config.ARGB_8888); val c=Canvas(b); c.drawColor(Color.WHITE); drawAll(c,width.toFloat(),height.toFloat(),false); return b }
+    fun exportBitmap(): Bitmap { val b=Bitmap.createBitmap(width.coerceAtLeast(1),height.coerceAtLeast(1),Bitmap.Config.ARGB_8888); val c=Canvas(b); c.drawColor(android.graphics.Color.WHITE); drawAll(c,width.toFloat(),height.toFloat(),false); return b }
 }
