@@ -38,6 +38,12 @@ import java.util.concurrent.Executors
 import kotlin.math.hypot
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        init { System.loadLibrary("zair_core") }
+    }
+
+    private external fun nativeNormalizeBrushSize(value: Float): Float
+
     private var cameraProvider: ProcessCameraProvider? = null
     private var analyzerExecutor = Executors.newSingleThreadExecutor()
     private var landmarker: HandLandmarker? = null
@@ -107,7 +113,7 @@ class MainActivity : ComponentActivity() {
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("ضخامت", color = Color.White, fontSize = 12.sp)
-                    Slider(value = brush.toFloat(), onValueChange = { brush = it.toInt(); surface?.strokeWidth = brush.toFloat() }, valueRange = 3f..24f, modifier = Modifier.weight(1f))
+                    Slider(value = brush.toFloat(), onValueChange = { brush = nativeNormalizeBrushSize(it).toInt().coerceIn(1, 64); surface?.strokeWidth = brush.toFloat() }, valueRange = 3f..24f, modifier = Modifier.weight(1f))
                     Text("$brush", color = Color(0xFF58D9FF), fontSize = 12.sp)
                 }
                 Text("☝ یک انگشت: نقاشی     ✌ دو انگشت: پاک‌کن     👌 OK: توقف/انتخاب     👍 شست بالا: Undo", color = Color(0xFF899BB9), fontSize = 10.sp)
